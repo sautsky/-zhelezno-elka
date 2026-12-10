@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Елка Железно 2027</title>
+<script src="https://telegram.org"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; text-align: center; }
+  .badge { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid #f59e0b; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
+  .tree-box { position: relative; width: 260px; height: 290px; margin: 0 auto 12px; }
+  .slot { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px dashed rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; transition: 0.3s; }
+  .slot.on { background: #fff; border: 2px solid #f59e0b; box-shadow: 0 0 15px #f59e0b; transform: scale(1.1); }
+  #s0 { top: 75px; left: 106px; } #s1 { top: 135px; left: 68px; } #s2 { top: 145px; left: 144px; } #s3 { top: 205px; left: 106px; }
+  .hint { background: #1e293b; padding: 10px; border-radius: 12px; font-size: 13px; width: 100%; max-width: 400px; min-height: 42px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 400px; }
+  .btn { background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 8px 4px; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+  .btn.used { opacity: 0.3; pointer-events: none; }
+  .btn span:first-child { font-size: 22px; margin-bottom: 4px; }
+  .btn span:last-child { font-size: 10px; line-height: 1.1; }
+  .go { width: 100%; max-width: 400px; background: #f59e0b; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; margin-top: 12px; cursor: pointer; display: none; }
+  .rst { background: none; border: none; color: #94a3b8; font-size: 12px; text-decoration: underline; margin-top: 10px; cursor: pointer; }
+  #pop { position: fixed; inset: 0; background: rgba(15,23,42,0.95); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99; }
+  .card { background: #1e293b; border: 1px solid #f59e0b; border-radius: 20px; padding: 24px; max-width: 360px; width: 100%; }
+  .promo { border: 1px dashed #f59e0b; padding: 10px; border-radius: 10px; margin: 14px 0; font-weight: 800; color: #f59e0b; font-size: 18px; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+  <div class="badge">ЖЕЛЕЗНО • 2027</div>
+  <h1>Наряди елку идеального дома</h1>
+  <div class="sub">Выбери 4 главные фишки твоего будущего ЖК</div>
+
+  <div class="tree-box">
+    <svg viewBox="0 0 260 290" width="100%" height="100%">
+      <rect x="115" y="250" width="30" height="35" rx="4" fill="#5c3a21"/>
+      <path d="M130 20 L50 115 L85 115 L35 185 L75 185 L20 255 L240 255 L185 185 L225 185 L175 115 L210 115 Z" fill="#15803d"/>
+      <polygon points="130,2 135,15 149,15 138,23 142,36 130,28 118,36 122,23 111,15 125,15" fill="#f59e0b"/>
+      <g id="lights" opacity="0.2">
+        <circle cx="105" cy="80" r="4" fill="#fde047"/><circle cx="155" cy="95" r="4" fill="#38bdf8"/>
+        <circle cx="85" cy="150" r="4" fill="#f43f5e"/><circle cx="130" cy="165" r="4" fill="#fde047"/>
+        <circle cx="175" cy="155" r="4" fill="#a855f7"/><circle cx="65" cy="225" r="4" fill="#38bdf8"/>
+        <circle cx="130" cy="235" r="4" fill="#f43f5e"/><circle cx="195" cy="225" r="4" fill="#fde047"/>
+      </g>
+    </svg>
+    <div class="slot" id="s0" onclick="rm(0)"></div>
+    <div class="slot" id="s1" onclick="rm(1)"></div>
+    <div class="slot" id="s2" onclick="rm(2)"></div>
+    <div class="slot" id="s3" onclick="rm(3)"></div>
+  </div>
+
+  <div class="hint" id="hint">Выбери 4 игрушки снизу, чтобы украсить елку (0/4)</div>
+  <div class="grid" id="grid"></div>
+  <button class="go" id="go" onclick="win()">✨ Узнать предсказание на 2027 год</button>
+  <button class="rst" onclick="rst()">Снять все игрушки</button>
+
+  <div id="pop">
+    <div class="card">
+      <div style="font-size:36px;margin-bottom:8px">🎄🔑</div>
+      <h2 style="color:#f59e0b;font-size:18px;margin-bottom:10px">Твой 2027 год в «Железно»</h2>
+      <p id="ptxt" style="font-size:14px;line-height:1.4;color:#e2e8f0"></p>
+      <div class="promo">ELKA2027</div>
+      <button onclick="document.getElementById('pop').style.display='none'" style="width:100%;padding:12px;border-radius:10px;border:none;background:#334155;color:#fff;font-weight:600">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    const toys = [
+      { ic: '📱', n: 'Умный дом', d: 'Управление квартирой со смартфона в 1 клик', p: 'технологичный комфорт без суеты' },
+      { ic: '🌳', n: 'Двор-парк', d: 'Зеленые аллеи без машин и безопасные площадки', p: 'вечерние прогулки по тихому двору-парку' },
+      { ic: '☕', n: 'Кофе в лобби', d: 'Дизайнерские подъезды с мягкой зоной и кофе', p: 'уютные утра с кофе в дизайнерском лобби' },
+      { ic: '🌇', n: 'Терраса', d: 'Собственная лаунж-зона на открытом воздухе', p: 'встречи закатов на собственной террасе' },
+      { ic: '🪟', n: 'Панорама', d: 'Максимум света и вдохновляющий вид из окна', p: 'много солнечного света и простора дома' },
+      { ic: '🐕', n: 'Лапомойка', d: 'Удобные лапомойки на первом этаже для питомцев', p: 'счастливые прогулки с хвостатым другом' },
+      { ic: '🚲', n: 'Велобокс', d: 'Хранение велосипедов, колясок и сезонных вещей', p: 'активный образ жизни и порядок в квартире' },
+      { ic: '🔑', n: 'Новоселье', d: 'Момент, когда открываешь дверь своей квартиры', p: 'долгожданные ключи от квартиры мечты' }
+    ];
+    let slots = [null, null, null, null];
+
+    function draw() {
+      const g = document.getElementById('grid');
+      g.innerHTML = '';
+      toys.forEach((t, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn' + (slots.includes(i) ? ' used' : '');
+        b.innerHTML = `<span>${t.ic}</span><span>${t.n}</span>`;
+        b.onclick = () => add(i);
+        g.appendChild(b);
+      });
+      let c = 0;
+      slots.forEach((v, idx) => {
+        const el = document.getElementById('s' + idx);
+        el.textContent = v !== null ? toys[v].ic : '';
+        el.className = 'slot' + (v !== null ? ' on' : '');
+        if (v !== null) c++;
+      });
+      document.getElementById('lights').setAttribute('opacity', c === 4 ? '1' : '0.2');
+      document.getElementById('go').style.display = c === 4 ? 'block' : 'none';
+    }
+
+    function add(i) {
+      const idx = slots.indexOf(null);
+      if (idx === -1) return;
+      slots[idx] = i;
+      const c = slots.filter(x => x !== null).length;
+      document.getElementById('hint').textContent = c === 4 ? 'Елка наряжена! Жми кнопку ниже ✨' : `${toys[i].d} (${c}/4)`;
+      draw();
+    }
+
+    function rm(idx) {
+      if (slots[idx] === null) return;
+      slots[idx] = null;
+      document.getElementById('hint').textContent = 'Игрушка снята. Выбери другую!';
+      draw();
+    }
+
+    function rst() {
+      slots = [null, null, null, null];
+      document.getElementById('hint').textContent = 'Выбери 4 игрушки снизу, чтобы украсить елку (0/4)';
+      draw();
+    }
+
+    function win() {
+      const p = slots.map(i => toys[i].p);
+      document.getElementById('ptxt').innerHTML = `В 2027 году тебя ждёт ${p[0]} и ${p[1]}. А главным источником вдохновения станут ${p[2]} и ${p[3]}.<br><br>Пусть новый год принесёт ключи от пространства, где счастливо живётся каждый день!`;
+      document.getElementById('pop').style.display = 'flex';
+    }
+    draw();
+  </script>
+</body>
+</html>
